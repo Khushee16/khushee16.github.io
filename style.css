@@ -358,6 +358,12 @@
       letter-spacing: .08em;
       text-transform: uppercase;
     }
+    .section-head h1 {
+      max-width: 760px;
+      font-size: clamp(2.35rem, 5vw, 4.8rem);
+      line-height: .98;
+      letter-spacing: -.055em;
+    }
     h2 {
       margin: 0;
       font-size: clamp(2.35rem, 5vw, 4.8rem);
@@ -1000,3 +1006,9 @@
       .motion-ready .package.featured.is-settled:hover { transform: none !important; }
       .motion-ready .package.featured.is-settled { transform: translateY(-12px); }
     }
+
+    .guide-copy { max-width: 780px; color: var(--muted); font-size: 1.05rem; }
+    .guide-copy p { margin: 0 0 1.1rem; }
+    .guide-copy h2 { margin: 2.2rem 0 .8rem; font-size: clamp(1.8rem, 3.5vw, 2.8rem); color: var(--ink); }
+    .guide-copy ul { margin: 0 0 1.2rem; padding-left: 1.2rem; }
+    .guide-copy li { margin-bottom: .45rem; }

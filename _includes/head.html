@@ -11,17 +11,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="79 Web Span Studio designs, builds, launches, and maintains websites, WordPress sites, and custom web apps for small businesses in Glassboro, New Jersey and beyond.">
-  <meta property="og:title" content="79 Web Span Studio">
-  <meta property="og:description" content="79 Web Span Studio designs, builds, launches, and maintains websites, WordPress sites, and custom web apps for small businesses in Glassboro, New Jersey and beyond.">
+  {% assign page_description = page.description | default: site.description %}
+  {% assign canonical_url = page.url | absolute_url %}
+  <meta name="description" content="{{ page_description | escape }}">
+  <link rel="canonical" href="{{ canonical_url }}">
+  <meta property="og:title" content="{% if page.title %}{{ page.title | escape }} — {% endif %}79 Web Span Studio">
+  <meta property="og:description" content="{{ page_description | escape }}">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://khushee16.github.io/">
+  <meta property="og:url" content="{{ canonical_url }}">
   <meta property="og:image" content="https://khushee16.github.io/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="79 Web Span Studio logo">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{% if page.title %}{{ page.title | escape }} — {% endif %}79 Web Span Studio">
+  <meta name="twitter:description" content="{{ page_description | escape }}">
   <meta name="twitter:image" content="https://khushee16.github.io/og-image.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "name": "79 Web Span Studio",
+    "url": "https://khushee16.github.io/",
+    "email": "79webspanstudio@gmail.com",
+    "telephone": "+1-929-350-5905",
+    "description": "Website design, WordPress development, landing pages, redesigns, and web app front-end builds for small businesses in New Jersey.",
+    "areaServed": ["Glassboro, New Jersey", "South Jersey", "New Jersey"],
+    "founder": {"@type": "Person", "name": "Khushi Khatri"},
+    "makesOffer": [
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Small business website design"}},
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "WordPress website development"}},
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Landing page design"}},
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Website redesign"}}
+    ]
+  }
+  </script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>{% if page.title %}{{ page.title }} — {% endif %}79 Web Span Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
