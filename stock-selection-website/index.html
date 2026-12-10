@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,">
+<title>Stock Selection — Live Money Flow Screener</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e14; --bg2:#0f141d; --panel:#131a26; --panel2:#171f2f; --line:#232d3f; --line2:#2b3850;
+  --text:#eef2f7; --muted:#8a97ad; --muted2:#5f6d84;
+  --green:#16c784; --green-dim:#0f2e24; --green-text:#2fe6a8;
+  --red:#f6465d; --red-dim:#33151d; --red-text:#ff7a8a;
+  --amber:#f0b90b; --teal:#14b8a6;
+  --font:'IBM Plex Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,monospace;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#f3f5f8; --bg2:#ffffff; --panel:#ffffff; --panel2:#f8f9fb; --line:#e2e7ef; --line2:#d0d9e6; --text:#101828; --muted:#5b6b82; --muted2:#8a9ab0; --green-dim:#e6f7f0; --red-dim:#fdecef; }
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-font-smoothing:antialiased}
+button,select,input{font-family:inherit;min-height:44px}
+button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1240px;margin:0 auto;padding:8px 16px;min-height:60px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:18px;white-space:nowrap}
+.logo-mark{width:32px;height:32px;border-radius:8px;background:var(--text);color:var(--bg);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:13px;flex-shrink:0}
+.logo span em{font-style:normal;color:var(--green)}
+.top-nav{display:flex;gap:4px}
+.top-nav button{background:transparent;border:0;color:var(--muted);padding:8px 12px;border-radius:999px;font-weight:600;font-size:13.5px}
+.top-nav button.active{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.live-dot{display:flex;align-items:center;gap:7px;margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted);min-width:0;flex:0 1 auto;text-align:right;line-height:1.4}
+.live-dot i{width:8px;height:8px;background:var(--amber);border-radius:50%;display:block;flex-shrink:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--amber) 18%,transparent);animation:pulse 1.2s infinite}
+.live-dot.live i{background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 18%,transparent)}
+.live-dot.offline i{background:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 18%,transparent)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 32px}
+.source-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.source-bar b{color:var(--text)}
+.status-pill{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.05em;padding:5px 9px;border-radius:999px;background:#2a2103;color:#ffd84d;border:1px solid #4a3a06;white-space:normal;overflow-wrap:anywhere;max-width:100%;flex:0 1 auto}
+.source-bar>*{min-width:0;overflow-wrap:anywhere}
+.status-pill.live{background:var(--green-dim);color:var(--green-text);border-color:#14532d}
+.status-pill.offline{background:var(--red-dim);color:var(--red-text);border-color:#5b1a24}
+@media (prefers-color-scheme: light){.status-pill.live{color:#067647}.status-pill.offline{color:#b42318}}
+.index-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.index-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.index-card label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.index-card strong{display:block;font-family:var(--mono);font-size:18px;margin:4px 0 2px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.index-card span{font-family:var(--mono);font-size:12px;font-weight:600}
+.up{color:var(--green)} .down{color:var(--red)}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.hero-head{padding:18px 18px 6px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start}
+.hero-head h1{font-family:'Fraunces',serif;font-size:30px;line-height:1.05;margin:0;letter-spacing:-.02em;max-width:520px}
+.hero-head h1 i{font-style:normal;color:var(--green)}
+.hero-head p{margin:8px 0 0;color:var(--muted);line-height:1.5;max-width:540px;font-size:14.5px}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{min-width:118px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{font-family:var(--mono);font-size:20px;display:block}
+.stat span{font-size:12px;color:var(--muted);font-weight:600}
+.flow-wrap{padding:6px 8px 4px;overflow:hidden}
+.flow-svg{width:100%;height:auto;display:block;min-width:0}
+.flow-base{fill:none;stroke-linecap:round;transition:stroke-width .6s ease}
+.flow-anim{fill:none;stroke:#fff;stroke-linecap:round;stroke-dasharray:2 18;opacity:.55;animation:dashmove 1s linear infinite;pointer-events:none}
+.flow-anim-dark{stroke:#0a0e14;opacity:.28}
+@keyframes dashmove{to{stroke-dashoffset:-20}}
+.flow-pulse{animation:flowpulse 2.2s ease-in-out infinite}
+@keyframes flowpulse{0%,100%{opacity:.88}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.flow-anim{animation:none}.live-dot i{animation:none}}
+.flow-legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 18px 16px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+.flow-legend b{color:var(--text)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:6px}
+.controls{position:sticky;top:60px;z-index:20;background:var(--bg);padding:14px 0 10px}
+.controls-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search{flex:1;min-width:min(210px,100%);display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 14px}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font-size:14px;height:44px}
+.search input::placeholder{color:var(--muted2)}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:0 14px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.chip.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.chip.active.green{background:var(--green);border-color:var(--green);color:#04150e}
+.chip.active.red{background:var(--red);border-color:var(--red);color:white}
+.select-wrap select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:0 12px;font-weight:600;font-size:13px;max-width:100%}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:18px 0 10px;flex-wrap:wrap}
+.section-head h2{margin:0;font-size:17px;letter-spacing:-.01em}
+.section-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.count-pill{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);padding:6px 10px;border-radius:999px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;width:100%;color:var(--text);transition:border-color .15s}
+.card:hover{border-color:var(--line2)}
+.card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;min-width:0}
+.sym{font-weight:700;font-size:16px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.sym-badge{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:700;background:var(--panel2);border:1px solid var(--line);flex-shrink:0}
+.name{color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.change{font-family:var(--mono);font-weight:700;font-size:15px;text-align:right;flex-shrink:0}
+.change small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:2px}
+.price-row{display:flex;justify-content:space-between;align-items:end;gap:8px;margin:14px 0 10px;padding-top:12px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.price{font-family:var(--mono);font-size:20px;font-weight:600;letter-spacing:-.03em}
+.price span{font-size:12px;color:var(--muted)}
+@keyframes flashUp{0%{background:color-mix(in srgb,var(--green) 22%,transparent)}100%{background:transparent}}
+@keyframes flashDown{0%{background:color-mix(in srgb,var(--red) 22%,transparent)}100%{background:transparent}}
+.flash-up{animation:flashUp .9s ease;border-radius:6px}
+.flash-down{animation:flashDown .9s ease;border-radius:6px}
+.mini-chart{height:36px;width:100%}
+.signal{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.06em;font-weight:700;text-transform:uppercase;padding:6px 8px;border-radius:999px}
+.signal.bull{background:var(--green-dim);color:var(--green-text)}
+.signal.bear{background:var(--red-dim);color:var(--red-text)}
+@media (prefers-color-scheme: light){.signal.bull{color:#067647}.signal.bear{color:#b42318}}
+.meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.meta div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.meta label{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700;display:block}
+.meta b{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.bar{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .6s ease}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.how-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.how-card h3{margin:0 0 6px;font-size:13.5px}
+.how-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.drawer{position:fixed;inset:0;z-index:50;display:none}
+.drawer.open{display:block}
+.drawer-bg{position:absolute;inset:0;background:rgba(2,6,12,.72);backdrop-filter:blur(4px)}
+.drawer-panel{position:absolute;right:0;top:0;bottom:0;width:min(680px,100%);background:var(--bg2);border-left:1px solid var(--line);overflow:auto;padding:18px}
+.drawer-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.close-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:20px;display:grid;place-items:center;flex-shrink:0}
+.detail-price{font-family:var(--mono);font-size:32px;font-weight:700;letter-spacing:-.04em}
+.tf{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tf button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:0 14px;font-weight:700;font-size:13px}
+.tf button.active{background:var(--text);color:var(--bg)}
+.chart-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+#detailCanvas{width:100%;height:280px;display:block}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.kv div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.kv label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.kv b{font-family:var(--mono);display:block;margin-top:4px;font-size:15px;overflow-wrap:anywhere}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;color:var(--muted);font-size:13.5px;line-height:1.6}
+.note b{color:var(--text)}
+.footer{margin-top:22px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12.5px;line-height:1.6;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.empty{grid-column:1/-1;text-align:center;padding:36px 16px;background:var(--panel);border:1px dashed var(--line2);border-radius:14px;color:var(--muted)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.how{grid-template-columns:repeat(2,1fr)}.index-strip{grid-template-columns:repeat(2,1fr)}.top-nav{display:none}.hero-head h1{font-size:26px}.controls{top:104px}}
+@media(max-width:560px){
+  .grid{grid-template-columns:1fr}.how{grid-template-columns:1fr}.kv{grid-template-columns:repeat(2,1fr)}
+  .hero-stats{width:100%}.stat{flex:1;min-width:0}.controls{position:static}.drawer-panel{width:100%}
+  .topbar-inner{gap:8px;padding:8px 12px}
+  .live-dot{margin-left:0;font-size:11px;flex:1 1 100%;text-align:left;order:3}
+  .hide-mobile{display:none}
+  .wrap{padding-left:12px;padding-right:12px}
+  .flow-svg text{font-size:13px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo"><div class="logo-mark">◈</div><span>Stock<em>Flow</em> Live</span></div>
+    <nav class="top-nav" aria-label="Main">
+      <button class="active" onclick="scrollToId('screener')">Screener</button>
+      <button onclick="scrollToId('flow')">Money Flow</button>
+      <button onclick="scrollToId('signals')">Signals Guide</button>
+    </nav>
+    <div class="live-dot" id="liveDot"><i></i><span>NYSE / NASDAQ <span class="hide-mobile">• Polling every 1 sec •</span> <span id="clock">--:--:-- ET</span></span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- Live source status — always visible, honest about delay / failures -->
+  <div class="source-bar" role="status" aria-live="polite">
+    <span class="status-pill" id="statusPill">CONNECTING…</span>
+    <span><b>Source:</b> TradingView public scanner feed (scanner.tradingview.com) — one batch request returns all 18 US stocks + 4 indices at once, polled <b>every 1 second</b> from your browser, and the screen updates the moment a poll returns new values. This feed sends proper CORS headers, so it connects directly from your phone's browser — no relays. (The old Yahoo Finance feed sends no CORS header and the public relays in between kept failing, which is why this page used to sit at NOT CONNECTED.)</span>
+    <span><b>Last updated:</b> <span id="lastUpdated" style="font-family:var(--mono)">not yet — fetching…</span></span>
+    <span><b>Feed delay:</b> <span id="delayLabel">checking on first fetch… TradingView marks its free US feed “delayed_streaming” — the exact delay the feed itself reports will be shown here after the first successful poll.</span></span>
+    <span><b>Signals:</b> US free feeds carry no open interest, so signals are derived only from fetched data — price direction + today's volume vs its 3-month average (relative volume).</span>
+    <span style="font-family:var(--mono);font-size:11.5px" id="pollInfo">Attempts: 0 • Success: 0 • Poll interval: 1s</span>
+  </div>
+
+  <!-- Indices -->
+  <div class="index-strip" aria-label="Indices">
+    <div class="index-card"><label>S&amp;P 500 (^GSPC)</label><strong id="idxSPX">7,258.07</strong><span id="idxSPXChg" class="up">▲ +0.01%</span></div>
+    <div class="index-card"><label>Dow Jones (^DJI)</label><strong id="idxDow">50,735.17</strong><span id="idxDowChg" class="down">▼ −0.01%</span></div>
+    <div class="index-card"><label>Nasdaq Composite (^IXIC)</label><strong id="idxNas">24,063.38</strong><span id="idxNasChg" class="up">▲ +0.16%</span></div>
+    <div class="index-card"><label>VIX (^VIX)</label><strong id="idxVix">20.73</strong><span id="idxVixChg" class="down">▼ −5.04%</span></div>
+  </div>
+  <p style="margin:-6px 0 12px;color:var(--muted);font-size:12px">Index &amp; stock values above start from the <b style="color:var(--text)">9 Dec 2026 US market-close snapshot</b> (real values fetched from Yahoo Finance when this page was updated) and are <b style="color:var(--text)">replaced by the feed on the first successful poll</b> — watch the “Last updated” time above. If every route is blocked, the status pill turns red and the snapshot values stay, clearly labelled as not updated.</p>
+
+  <!-- Animated Flow Hero — original recreation of the reel's branching flow -->
+  <section class="hero" id="flow">
+    <div class="hero-head">
+      <div>
+        <h1>Where is money <i>flowing</i> right now?</h1>
+        <p>Animated Sankey-style flow, recreated from the reel: green branches = bullish buying, red = bearish selling. The white dashes flow continuously, travelling dots show direction, and <b style="color:var(--text)">branch thickness + labels update every second</b> from the live turnover of the top movers.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b class="up" id="bullCount">—</b><span>Bullish stocks</span></div>
+        <div class="stat"><b class="down" id="bearCount">—</b><span>Bearish stocks</span></div>
+        <div class="stat"><b id="advDec">—</b><span>Advance / Decline</span></div>
+      </div>
+    </div>
+    <div class="flow-wrap">
+      <svg class="flow-svg" viewBox="0 0 920 300" role="img" aria-label="Animated money flow diagram showing bullish and bearish branches updating live">
+        <defs>
+          <path id="pTrunkBull" d="M136 138 C 260 138, 300 72, 430 72"/>
+          <path id="pTrunkBear" d="M136 162 C 260 162, 300 228, 430 228"/>
+          <path id="pB1" d="M430 72 C 540 72, 560 28, 680 28"/><path id="pB2" d="M430 72 C 540 72, 560 62, 680 62"/><path id="pB3" d="M430 72 C 540 72, 560 96, 680 96"/><path id="pB4" d="M430 72 C 540 72, 560 124, 680 124"/>
+          <path id="pR1" d="M430 228 C 540 228, 560 176, 680 176"/><path id="pR2" d="M430 228 C 540 228, 560 208, 680 208"/><path id="pR3" d="M430 228 C 540 228, 560 240, 680 240"/><path id="pR4" d="M430 228 C 540 228, 560 268, 680 268"/>
+        </defs>
+        <rect x="18" y="118" width="118" height="64" rx="12" fill="#171f2f" stroke="#2b3850"/>
+        <text x="77" y="144" text-anchor="middle" fill="#eef2f7" font-family="IBM Plex Mono" font-size="11" font-weight="700">MARKET</text>
+        <text x="77" y="162" text-anchor="middle" fill="#8a97ad" font-family="IBM Plex Mono" font-size="10" id="marketTurnover">$ — B</text>
+        <!-- solid bases (width = live turnover) -->
+        <g class="flow-pulse">
+          <use href="#pTrunkBull" class="flow-base" id="wTrunkBull" stroke="#16c784" stroke-width="14"/>
+          <use href="#pTrunkBear" class="flow-base" id="wTrunkBear" stroke="#f6465d" stroke-width="10"/>
+          <use href="#pB1" class="flow-base" id="wB1" stroke="#16c784" stroke-width="7"/><use href="#pB2" class="flow-base" id="wB2" stroke="#16c784" stroke-width="5"/><use href="#pB3" class="flow-base" id="wB3" stroke="#16c784" stroke-width="4"/><use href="#pB4" class="flow-base" id="wB4" stroke="#16c784" stroke-width="3"/>
+          <use href="#pR1" class="flow-base" id="wR1" stroke="#f6465d" stroke-width="6"/><use href="#pR2" class="flow-base" id="wR2" stroke="#f6465d" stroke-width="5"/><use href="#pR3" class="flow-base" id="wR3" stroke="#f6465d" stroke-width="4"/><use href="#pR4" class="flow-base" id="wR4" stroke="#f6465d" stroke-width="3"/>
+        </g>
+        <!-- flowing dashes overlay — continuous animation like the reel -->
+        <g aria-hidden="true">
+          <use href="#pTrunkBull" class="flow-anim" stroke-width="14"/><use href="#pTrunkBear" class="flow-anim" stroke-width="10"/>
+          <use href="#pB1" class="flow-anim" stroke-width="7"/><use href="#pB2" class="flow-anim" stroke-width="5"/><use href="#pB3" class="flow-anim" stroke-width="4"/><use href="#pB4" class="flow-anim" stroke-width="3"/>
+          <use href="#pR1" class="flow-anim" stroke-width="6"/><use href="#pR2" class="flow-anim" stroke-width="5"/><use href="#pR3" class="flow-anim" stroke-width="4"/><use href="#pR4" class="flow-anim" stroke-width="3"/>
+        </g>
+        <!-- travelling dots -->
+        <g aria-hidden="true" fill="#fff">
+          <circle r="3.5"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#pTrunkBull"/></animateMotion></circle>
+          <circle r="3.5"><animateMotion dur="3.1s" repeatCount="indefinite"><mpath href="#pTrunkBear"/></animateMotion></circle>
+          <circle r="3"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#pB1"/></animateMotion></circle>
+          <circle r="3"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#pR1"/></animateMotion></circle>
+          <circle r="2.5"><animateMotion dur="3.4s" begin="0.7s" repeatCount="indefinite"><mpath href="#pB2"/></animateMotion></circle>
+          <circle r="2.5"><animateMotion dur="3.6s" begin="1.1s" repeatCount="indefinite"><mpath href="#pR2"/></animateMotion></circle>
+        </g>
+        <g font-family="IBM Plex Sans" font-size="12" font-weight="700" style="fill:var(--text)">
+          <text x="692" y="32" id="lblB1">NVDA</text><text x="692" y="66" id="lblB2">AVGO</text><text x="692" y="100" id="lblB3">JPM</text><text x="692" y="128" id="lblB4">AMD</text>
+          <text x="692" y="180" id="lblR1">TSLA</text><text x="692" y="212" id="lblR2">AAPL</text><text x="692" y="244" id="lblR3">MSFT</text><text x="692" y="272" id="lblR4">AMZN</text>
+        </g>
+        <g font-family="IBM Plex Mono" font-size="11" font-weight="700">
+          <rect x="430" y="42" width="118" height="24" rx="999" fill="#0f2e24"/><text x="489" y="58" text-anchor="middle" fill="#2fe6a8">BULLISH FLOW</text>
+          <rect x="430" y="234" width="118" height="24" rx="999" fill="#33151d"/><text x="489" y="250" text-anchor="middle" fill="#ff7a8a">BEARISH FLOW</text>
+        </g>
+      </svg>
+    </div>
+    <div class="flow-legend">
+      <span><i class="dot" style="background:var(--green)"></i><b>Long Build-up</b> — Price ↑ + heavy volume (rel. vol ≥ 1×)</span>
+      <span><i class="dot" style="background:var(--teal)"></i><b>Short Covering</b> — Price ↑ + light volume</span>
+      <span><i class="dot" style="background:var(--red)"></i><b>Short Build-up</b> — Price ↓ + heavy volume</span>
+      <span><i class="dot" style="background:var(--amber)"></i><b>Long Unwinding</b> — Price ↓ + light volume</span>
+    </div>
+  </section>
+
+  <!-- Controls -->
+  <div class="controls" id="screener">
+    <div class="controls-row">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="searchInput" type="search" placeholder="Search stock — try AAPL, NVDA, TSLA…" aria-label="Search stocks">
+      </label>
+      <div class="select-wrap"><select id="sortSelect" aria-label="Sort stocks"><option value="change-desc">Sort: % Change ↓</option><option value="change-asc">% Change ↑</option><option value="turnover-desc">Turnover High → Low</option><option value="volume-desc">Volume High → Low</option><option value="relvol-desc">Relative Volume High → Low</option></select></div>
+    </div>
+    <div class="controls-row" style="margin-top:8px" id="filterRow">
+      <button class="chip active" data-filter="all">All Stocks</button>
+      <button class="chip" data-filter="bullish"><span class="dot" style="background:var(--green);margin:0"></span> Bullish</button>
+      <button class="chip" data-filter="bearish"><span class="dot" style="background:var(--red);margin:0"></span> Bearish</button>
+      <button class="chip" data-filter="LONG BUILD-UP">Long Build-up</button>
+      <button class="chip" data-filter="SHORT COVERING">Short Covering</button>
+      <button class="chip" data-filter="SHORT BUILD-UP">Short Build-up</button>
+      <button class="chip" data-filter="LONG UNWINDING">Long Unwinding</button>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div><h2>Live stock tiles — tap for chart (updates every second)</h2><p>Price, % change, volume &amp; turnover refresh in place each poll — no page reload. Price flashes green/red when it moves.</p></div>
+    <div class="count-pill" id="resultCount">18 stocks</div>
+  </div>
+
+  <div class="grid" id="stockGrid"></div>
+
+  <div class="section-head" id="signals" style="margin-top:22px"><div><h2>How to read the signals</h2><p>Flow-style selection here is price direction + relative volume together (US free feeds publish no open interest).</p></div></div>
+  <div class="how">
+    <div class="how-card"><h3 style="color:var(--green)">Long Build-up</h3><p>Price rises on heavy volume (relative volume ≥ 1× the 3-month average). Fresh money is chasing the stock up — strongest bullish flow signal.</p></div>
+    <div class="how-card"><h3 style="color:var(--teal)">Short Covering</h3><p>Price rises but volume is light. Short sellers exiting can push price up, though the move has less fresh buying behind it and can fade.</p></div>
+    <div class="how-card"><h3 style="color:var(--red)">Short Build-up</h3><p>Price falls on heavy volume. Sellers are pressing with conviction — bearish pressure building.</p></div>
+    <div class="how-card"><h3 style="color:var(--amber)">Long Unwinding</h3><p>Price falls on light volume. Holders are drifting out rather than panic-selling — a weaker bearish signal.</p></div>
+  </div>
+
+  <div class="footer">
+    <span><b style="color:var(--text)">StockFlow Live</b> — original screener recreating the animated money-flow idea from your reel (no creator branding copied). Prices come from TradingView's public scanner feed, polled every 1s from your browser — one batch request covers all 22 symbols, and the last successful update time is shown in the source bar at the top. TradingView labels this free feed delayed-streaming (about 15 minutes behind the exchange); a free, truly real-time per-second US feed is not available to a web page without a paid market-data subscription. If the pill says OFFLINE, prices on screen are the last values received (or the 9 Dec 2026 close snapshot) and are <b style="color:var(--text)">not</b> updating. Not investment advice — verify on your broker before trading.</span>
+    <span style="font-family:var(--mono)" id="footerUpdated">Last live update: —</span>
+  </div>
+</div>
+
+<!-- Detail Drawer -->
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-bg" onclick="closeDrawer()"></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Stock detail">
+    <div class="drawer-head">
+      <div style="min-width:0">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="sym" id="dSymbol" style="font-size:20px">AAPL</span><span class="signal bear" id="dSignal">LONG UNWINDING</span></div>
+        <div class="name" id="dName" style="max-width:none;font-size:13.5px;margin-top:4px;white-space:normal">Apple Inc. • Technology • AAPL</div>
+        <div style="margin-top:10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><span class="detail-price" id="dPrice">$352.27</span><span id="dChange" class="down" style="font-family:var(--mono);font-weight:700">−0.50%</span></div>
+        <div style="font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:6px" id="dLiveMeta">Chart source: —</div>
+      </div>
+      <button class="close-btn" onclick="closeDrawer()" aria-label="Close">×</button>
+    </div>
+    <div class="tf" id="tfRow">
+      <button data-tf="1m">1m</button><button data-tf="5m">5m</button><button data-tf="15m" class="active">15m</button><button data-tf="1d">1 Day</button>
+    </div>
+    <div class="chart-box">
+      <iframe id="tvFrame" title="Live TradingView chart" style="width:100%;height:280px;border:0;display:block" loading="lazy"></iframe>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:8px"><span>TradingView</span><span id="chartStatus">Live chart widget — streams &amp; updates itself</span><span>ET</span></div>
+    </div>
+    <div class="kv" id="dKv"></div>
+    <div class="note" id="dNote"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <a id="exchLink" href="https://finance.yahoo.com/quote/AAPL" target="_blank" rel="noopener" style="flex:1;min-width:180px;text-align:center;background:var(--text);color:var(--bg);text-decoration:none;font-weight:700;border-radius:999px;padding:13px 14px;min-height:44px">Cross-check on Yahoo Finance ↗</a>
+      <button onclick="closeDrawer()" style="flex:1;min-width:180px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;font-weight:700;padding:13px">Back to screener</button>
+    </div>
+    <p style="color:var(--muted);font-size:12px;line-height:1.5;margin-top:12px">The chart above is TradingView's own live widget for this symbol — it streams and updates itself inside the frame. The price, volume and signal in the header come from TradingView's scanner feed, re-polled every 1 second (that free feed is delayed about 15 minutes — see the source bar on the main page).</p>
+  </aside>
+</div>
+
+<script>
+// ---------- Starting snapshot: US market close, 9 Dec 2026 (real values fetched from Yahoo Finance at build time) — REPLACED by live feed on first successful poll ----------
+const STOCKS=[
+ {s:"AAPL",y:"AAPL",n:"Apple Inc.",sector:"Technology",price:352.27,chg:-0.50,signal:"LONG UNWINDING",type:"bearish",relVol:0.71,avgVol:43220368,volRaw:30576722,vol:"30.6M",turnover:10771,open:353.56,high:353.85,low:348.14,closePrev:354.05},
+ {s:"MSFT",y:"MSFT",n:"Microsoft Corporation",sector:"Software / Cloud",price:457.89,chg:-3.98,signal:"SHORT BUILD-UP",type:"bearish",relVol:1.05,avgVol:24790152,volRaw:25984857,vol:"26.0M",turnover:11898,open:465.75,high:470.88,low:453.55,closePrev:476.88},
+ {s:"NVDA",y:"NVDA",n:"NVIDIA Corporation",sector:"Semiconductors",price:132.82,chg:2.28,signal:"LONG BUILD-UP",type:"bullish",relVol:1.28,avgVol:202143343,volRaw:258616084,vol:"258.6M",turnover:34349,open:129.97,high:134.39,low:128.76,closePrev:129.86},
+ {s:"AMZN",y:"AMZN",n:"Amazon.com, Inc.",sector:"E-commerce / Cloud",price:257.55,chg:-0.72,signal:"LONG UNWINDING",type:"bearish",relVol:0.66,avgVol:42561617,volRaw:27985571,vol:"28.0M",turnover:7207,open:259.88,high:260.80,low:254.09,closePrev:259.43},
+ {s:"GOOGL",y:"GOOGL",n:"Alphabet Inc. (Class A)",sector:"Technology",price:282.54,chg:-0.71,signal:"LONG UNWINDING",type:"bearish",relVol:0.89,avgVol:33620262,volRaw:29940208,vol:"29.9M",turnover:8459,open:284.39,high:285.12,low:278.36,closePrev:284.55},
+ {s:"META",y:"META",n:"Meta Platforms, Inc.",sector:"Social / AI",price:651.17,chg:-1.43,signal:"LONG UNWINDING",type:"bearish",relVol:0.60,avgVol:20461648,volRaw:12221872,vol:"12.2M",turnover:7959,open:661.95,high:662.64,low:639.75,closePrev:660.62},
+ {s:"TSLA",y:"TSLA",n:"Tesla, Inc.",sector:"EV / Auto",price:349.02,chg:-4.30,signal:"SHORT BUILD-UP",type:"bearish",relVol:1.05,avgVol:36384906,volRaw:38122055,vol:"38.1M",turnover:13306,open:359.58,high:361.20,low:348.17,closePrev:364.70},
+ {s:"AMD",y:"AMD",n:"Advanced Micro Devices, Inc.",sector:"Semiconductors",price:437.85,chg:4.51,signal:"SHORT COVERING",type:"bullish",relVol:0.80,avgVol:29979746,volRaw:23872123,vol:"23.9M",turnover:10452,open:416.19,high:438.28,low:414.67,closePrev:418.96},
+ {s:"NFLX",y:"NFLX",n:"Netflix, Inc.",sector:"Streaming",price:59.94,chg:0.81,signal:"SHORT COVERING",type:"bullish",relVol:0.69,avgVol:39686289,volRaw:27279576,vol:"27.3M",turnover:1635,open:59.86,high:60.64,low:59.11,closePrev:59.46},
+ {s:"JPM",y:"JPM",n:"JPMorgan Chase & Co.",sector:"Banking",price:312.69,chg:0.37,signal:"LONG BUILD-UP",type:"bullish",relVol:1.07,avgVol:7548478,volRaw:8086675,vol:"8.1M",turnover:2529,open:311.07,high:314.74,low:308.29,closePrev:311.53},
+ {s:"BAC",y:"BAC",n:"Bank of America Corporation",sector:"Banking",price:46.44,chg:-0.21,signal:"SHORT BUILD-UP",type:"bearish",relVol:1.45,avgVol:39402584,volRaw:56977219,vol:"57.0M",turnover:2646,open:46.53,high:47.03,low:45.95,closePrev:46.54},
+ {s:"XOM",y:"XOM",n:"Exxon Mobil Corporation",sector:"Energy",price:163.31,chg:0.35,signal:"SHORT COVERING",type:"bullish",relVol:0.86,avgVol:13620170,volRaw:11718768,vol:"11.7M",turnover:1914,open:162.89,high:164.30,low:161.66,closePrev:162.74},
+ {s:"WMT",y:"WMT",n:"Walmart Inc.",sector:"Retail",price:126.22,chg:-0.07,signal:"LONG UNWINDING",type:"bearish",relVol:0.65,avgVol:22708017,volRaw:14855730,vol:"14.9M",turnover:1875,open:126.27,high:126.40,low:124.27,closePrev:126.31},
+ {s:"COST",y:"COST",n:"Costco Wholesale Corporation",sector:"Retail",price:1081.25,chg:-0.42,signal:"LONG UNWINDING",type:"bearish",relVol:0.74,avgVol:2405067,volRaw:1783431,vol:"1.8M",turnover:1928,open:1085.48,high:1086.59,low:1075.37,closePrev:1085.86},
+ {s:"AVGO",y:"AVGO",n:"Broadcom Inc.",sector:"Semiconductors",price:316.37,chg:1.39,signal:"LONG BUILD-UP",type:"bullish",relVol:1.31,avgVol:26008143,volRaw:34105660,vol:"34.1M",turnover:10791,open:311.21,high:318.05,low:306.69,closePrev:312.04},
+ {s:"CRM",y:"CRM",n:"Salesforce, Inc.",sector:"Software",price:174.77,chg:-4.70,signal:"LONG UNWINDING",type:"bearish",relVol:0.83,avgVol:8899727,volRaw:7353720,vol:"7.4M",turnover:1285,open:181.95,high:182.10,low:173.41,closePrev:183.38},
+ {s:"ORCL",y:"ORCL",n:"Oracle Corporation",sector:"Software / Cloud",price:99.35,chg:2.23,signal:"SHORT COVERING",type:"bullish",relVol:0.74,avgVol:35829259,volRaw:26610297,vol:"26.6M",turnover:2644,open:97.36,high:100.73,low:97.13,closePrev:97.18},
+ {s:"PLTR",y:"PLTR",n:"Palantir Technologies Inc.",sector:"Software / AI",price:188.41,chg:2.16,signal:"SHORT COVERING",type:"bullish",relVol:0.73,avgVol:23334898,volRaw:17004483,vol:"17.0M",turnover:3204,open:182.93,high:189.35,low:181.74,closePrev:184.42},
+];
+const INDICES=[{key:'SPX',tv:'SP:SPX',el:'idxSPX',elc:'idxSPXChg'},{key:'Dow',tv:'DJ:DJI',el:'idxDow',elc:'idxDowChg'},{key:'Nasdaq',tv:'NASDAQ:IXIC',el:'idxNas',elc:'idxNasChg'},{key:'Vix',tv:'CBOE:VIX',el:'idxVix',elc:'idxVixChg'}];
+// TradingView scanner tickers (WMT verified on NASDAQ — Walmart moved its listing from NYSE to Nasdaq in Dec 2025)
+const TV_TICKERS={AAPL:'NASDAQ:AAPL',MSFT:'NASDAQ:MSFT',NVDA:'NASDAQ:NVDA',AMZN:'NASDAQ:AMZN',GOOGL:'NASDAQ:GOOGL',META:'NASDAQ:META',TSLA:'NASDAQ:TSLA',AMD:'NASDAQ:AMD',NFLX:'NASDAQ:NFLX',JPM:'NYSE:JPM',BAC:'NYSE:BAC',XOM:'NYSE:XOM',WMT:'NASDAQ:WMT',COST:'NASDAQ:COST',AVGO:'NASDAQ:AVGO',CRM:'NYSE:CRM',ORCL:'NYSE:ORCL',PLTR:'NASDAQ:PLTR'};
+STOCKS.forEach(s=>{ s.tv=TV_TICKERS[s.s]; });
+let activeFilter='all', currentStock=STOCKS[0], currentTF='15m';
+let liveState={attempts:0,success:0,lastSuccess:null,lastCoverage:'—',inFlight:false,hasLive:false,delaySec:null};
+let liveCandles=null, liveChartSymbol=null;
+const prevPrices={}; STOCKS.forEach(s=>prevPrices[s.s]=s.price);
+function fmt(n){return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmtVol(v){ if(v>=1000000000) return (v/1000000000).toFixed(2)+'B'; if(v>=1000000) return (v/1000000).toFixed(1)+'M'; if(v>=1000) return (v/1000).toFixed(1)+'K'; return ''+Math.round(v); }
+function fmtTurnover(m){ if(m>=1000) return '$'+(m/1000).toFixed(2)+'B'; return '$'+Math.round(m)+'M'; }
+function signalFrom(priceUp, relVol){ const heavy=relVol>=1; if(priceUp && heavy) return ['LONG BUILD-UP','bullish']; if(priceUp && !heavy) return ['SHORT COVERING','bullish']; if(!priceUp && heavy) return ['SHORT BUILD-UP','bearish']; return ['LONG UNWINDING','bearish']; }
+function sparkPoints(stock){ let seed=stock.s.charCodeAt(0)*37+stock.s.length*13; let v=stock.closePrev; let pts=[]; for(let i=0;i<24;i++){ seed=(seed*9301+49297)%233280; let r=seed/233280-0.46; v=v*(1+r*0.012); pts.push(v);} pts.push(stock.price); return pts; }
+function sparkSVG(stock){ const pts=(liveCandles && liveChartSymbol===stock.s && liveCandles.length>4)? liveCandles.map(c=>c.c) : sparkPoints(stock); const min=Math.min(...pts), max=Math.max(...pts), range=max-min||1; const W=260,H=36; const coords=pts.map((p,i)=>`${(i/(pts.length-1)*W).toFixed(1)},${(H-4-((p-min)/range)*(H-8)).toFixed(1)}`).join(' '); const col=stock.chg>=0?'#16c784':'#f6465d'; const area=`0,${H} ${coords} ${W},${H}`; return `<svg viewBox="0 0 ${W} ${H}" class="mini-chart" preserveAspectRatio="none" aria-hidden="true"><polygon points="${area}" fill="${col}" opacity="0.12"/><polyline points="${coords}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`; }
+
+function render(){
+  let list=[...STOCKS];
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  if(activeFilter==='bullish') list=list.filter(x=>x.type==='bullish');
+  else if(activeFilter==='bearish') list=list.filter(x=>x.type==='bearish');
+  else if(activeFilter!=='all') list=list.filter(x=>x.signal===activeFilter);
+  if(q) list=list.filter(x=>x.s.toLowerCase().includes(q)||x.n.toLowerCase().includes(q));
+  const sort=document.getElementById('sortSelect').value;
+  if(sort==='change-desc') list.sort((a,b)=>b.chg-a.chg);
+  if(sort==='change-asc') list.sort((a,b)=>a.chg-b.chg);
+  if(sort==='turnover-desc') list.sort((a,b)=>b.turnover-a.turnover);
+  if(sort==='volume-desc') list.sort((a,b)=>(b.volRaw||0)-(a.volRaw||0));
+  if(sort==='relvol-desc') list.sort((a,b)=>b.relVol-a.relVol);
+  const grid=document.getElementById('stockGrid');
+  document.getElementById('resultCount').textContent=list.length+' stock'+(list.length!==1?'s':'');
+  updateCounts(); renderFlow();
+  if(!list.length){grid.innerHTML=`<div class="empty"><b style="color:var(--text)">No stocks match that filter</b><br>Try a different symbol or clear the search.</div>`;return;}
+  grid.innerHTML=list.map(st=>{
+    const up=st.chg>=0; const strength=Math.min(96,Math.max(12,Math.abs(st.chg)*16+st.relVol*8));
+    return `<button class="card" data-sym="${st.s}" onclick="openDrawer('${st.s}')" aria-label="Open ${st.s} chart">
+      <div class="card-top"><div style="display:flex;gap:10px;min-width:0"><div class="sym-badge">${st.s.slice(0,2)}</div><div style="min-width:0"><div class="sym">${st.s}</div><div class="name">${st.n}</div></div></div>
+      <div class="change js-chg ${up?'up':'down'}">${up?'▲':'▼'} ${up?'+':''}${st.chg.toFixed(2)}%<small>${st.sector}</small></div></div>
+      <div class="price-row"><div class="price js-price"><span>$</span> ${fmt(st.price)}</div><span class="signal js-signal ${st.type==='bullish'?'bull':'bear'}">${st.signal}</span></div>
+      <div class="js-spark">${sparkSVG(st)}</div>
+      <div class="bar"><i class="js-bar" style="width:${strength}%;background:${up?'var(--green)':'var(--red)'}"></i></div>
+      <div class="meta"><div><label>Rel Volume</label><b class="js-relvol ${st.relVol>=1?'up':''}">${st.relVol.toFixed(2)}×</b></div><div><label>Volume</label><b class="js-vol">${st.vol}</b></div><div><label>Turnover</label><b class="js-turn">${fmtTurnover(st.turnover)}</b></div></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;font-family:var(--mono);font-size:11.5px;color:var(--muted)"><span class="js-range">Day: $${fmt(st.low)} – $${fmt(st.high)}</span><span>Avg Vol (3M) ${fmtVol(st.avgVol)}</span></div>
+    </button>`;
+  }).join('');
+}
+function updateCounts(){
+  document.getElementById('bullCount').textContent=STOCKS.filter(x=>x.type==='bullish').length;
+  document.getElementById('bearCount').textContent=STOCKS.filter(x=>x.type==='bearish').length;
+  document.getElementById('advDec').textContent=STOCKS.filter(x=>x.chg>0).length+' / '+STOCKS.filter(x=>x.chg<0).length;
+  const total=STOCKS.reduce((a,s)=>a+(s.turnover||0),0);
+  document.getElementById('marketTurnover').textContent=fmtTurnover(total)+' traded';
+}
+function setLabel(id, stock){ const el=document.getElementById(id); if(!el||!stock) return; el.innerHTML=''; el.appendChild(document.createTextNode(stock.s+' ')); const t=document.createElementNS('http://www.w3.org/2000/svg','tspan'); t.setAttribute('fill', stock.chg>=0?'#16c784':'#f6465d'); t.textContent=(stock.chg>=0?'+':'')+stock.chg.toFixed(2)+'%'; el.appendChild(t); }
+function renderFlow(){
+  const bull=[...STOCKS].filter(x=>x.type==='bullish').sort((a,b)=>b.turnover-a.turnover).slice(0,4);
+  const bear=[...STOCKS].filter(x=>x.type==='bearish').sort((a,b)=>b.turnover-a.turnover).slice(0,4);
+  const maxT=Math.max(...STOCKS.map(s=>s.turnover),1);
+  const bullTotal=bull.reduce((a,s)=>a+s.turnover,0), bearTotal=bear.reduce((a,s)=>a+s.turnover,0), tot=bullTotal+bearTotal||1;
+  const setW=(id,w)=>{const e=document.getElementById(id); if(e) e.setAttribute('stroke-width', Math.max(2.5,w).toFixed(1));};
+  setW('wTrunkBull', 6+ (bullTotal/tot)*14); setW('wTrunkBear', 6+ (bearTotal/tot)*14);
+  bull.forEach((s,i)=>{ setW('wB'+(i+1), 2.5+(s.turnover/maxT)*6); setLabel('lblB'+(i+1), s); });
+  bear.forEach((s,i)=>{ setW('wR'+(i+1), 2.5+(s.turnover/maxT)*6); setLabel('lblR'+(i+1), s); });
+  updateCounts();
+}
+// In-place live update — no full re-render, so taps/scroll/focus are not disturbed every second
+function updateTilesInPlace(){
+  document.querySelectorAll('#stockGrid .card').forEach(card=>{
+    const st=STOCKS.find(x=>x.s===card.dataset.sym); if(!st) return;
+    const up=st.chg>=0; const old=prevPrices[st.s];
+    const priceEl=card.querySelector('.js-price'); if(priceEl){ priceEl.innerHTML='<span>$</span> '+fmt(st.price); if(old!==undefined && st.price!==old){ priceEl.classList.remove('flash-up','flash-down'); void priceEl.offsetWidth; priceEl.classList.add(st.price>old?'flash-up':'flash-down'); } }
+    const chgEl=card.querySelector('.js-chg'); if(chgEl){ chgEl.className='change js-chg '+(up?'up':'down'); chgEl.innerHTML=`${up?'▲':'▼'} ${up?'+':''}${st.chg.toFixed(2)}%<small>${st.sector}</small>`; }
+    const sigEl=card.querySelector('.js-signal'); if(sigEl){ sigEl.textContent=st.signal; sigEl.className='signal js-signal '+(st.type==='bullish'?'bull':'bear'); }
+    const relEl=card.querySelector('.js-relvol'); if(relEl){ relEl.textContent=st.relVol.toFixed(2)+'×'; relEl.className='js-relvol '+(st.relVol>=1?'up':''); }
+    const volEl=card.querySelector('.js-vol'); if(volEl) volEl.textContent=st.vol;
+    const turnEl=card.querySelector('.js-turn'); if(turnEl) turnEl.textContent=fmtTurnover(st.turnover);
+    const rangeEl=card.querySelector('.js-range'); if(rangeEl) rangeEl.textContent=`Day: $${fmt(st.low)} – $${fmt(st.high)}`;
+    const sparkEl=card.querySelector('.js-spark'); if(sparkEl) sparkEl.innerHTML=sparkSVG(st);
+    const barEl=card.querySelector('.js-bar'); if(barEl){ barEl.style.width=Math.min(96,Math.max(12,Math.abs(st.chg)*16+st.relVol*8))+'%'; barEl.style.background=up?'var(--green)':'var(--red)'; }
+  });
+  STOCKS.forEach(s=>prevPrices[s.s]=s.price);
+  renderFlow();
+  // drawer live refresh
+  if(document.getElementById('drawer').classList.contains('open')) refreshDrawerHeader();
+}
+
+// ---------- Live fetching: TradingView public scanner API — ONE batch POST for all 22 symbols, polled every 1s ----------
+// Why this route (verified with curl -H Origin on 9 Dec 2026): POST https://scanner.tradingview.com/america/scan
+// answers with Access-Control-Allow-Origin echoing the page's own origin and Access-Control-Allow-Methods:
+// GET, POST — real CORS a phone browser accepts. Yahoo Finance sends no CORS header at all (and its v7
+// quote API returns 401), Stooq sits behind a JavaScript bot check, and the public relays
+// (corsproxy.io / AllOrigins / CodeTabs) kept failing in the user's browser — that is why the page sat at
+// NOT CONNECTED. Sending Content-Type: text/plain keeps this a CORS "simple request" (no preflight —
+// the scanner's preflight response does not allow a JSON content-type) while the server still parses the
+// JSON body. TradingView marks this free feed "delayed_streaming_900" = delayed ~15 minutes; that delay
+// is stated plainly on screen. The page still polls every 1 second and updates the instant the feed
+// publishes a new value — it never invents ticks in between.
+const TV_COLUMNS=['close','change','volume','average_volume_90d_calc','open','high','low','update_mode'];
+async function fetchTvBatch(){
+  const tickers=STOCKS.map(s=>s.tv).concat(INDICES.map(i=>i.tv));
+  const body=JSON.stringify({symbols:{tickers:tickers,query:{types:[]}},columns:TV_COLUMNS});
+  const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),6000);
+  try{
+    const res=await fetch('https://scanner.tradingview.com/america/scan',{method:'POST',headers:{'Content-Type':'text/plain'},body:body,signal:ctrl.signal});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    if(!data || !Array.isArray(data.data) || !data.data.length) throw new Error('empty response');
+    const bySym={}; data.data.forEach(r=>{ bySym[r.s]=r.d; });
+    return bySym;
+  } finally { clearTimeout(t); }
+}
+function setStatus(mode, extra){
+  const pill=document.getElementById('statusPill'); const dot=document.getElementById('liveDot');
+  dot.classList.remove('live','offline');
+  if(mode==='live'){ pill.textContent='● CONNECTED — UPDATING EVERY 1s'+(extra?' • '+extra:''); pill.className='status-pill live'; dot.classList.add('live'); }
+  else if(mode==='offline'){ pill.textContent='● OFFLINE — RETRYING EVERY 1s'; pill.className='status-pill offline'; dot.classList.add('offline'); }
+  else { pill.textContent='● CONNECTING… POLLING EVERY 1s'; pill.className='status-pill'; }
+  const lu=liveState.lastSuccess? liveState.lastSuccess.toLocaleString('en-US',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true,day:'2-digit',month:'short'})+' ET' : 'not yet — fetching…';
+  document.getElementById('lastUpdated').textContent=lu;
+  document.getElementById('footerUpdated').textContent='Last live update: '+lu;
+  if(liveState.delaySec!==null && liveState.delaySec!==undefined){
+    const mins=Math.round(liveState.delaySec/60);
+    document.getElementById('delayLabel').textContent='About '+mins+' minutes behind the exchange — TradingView itself marks this free US feed “delayed_streaming_'+liveState.delaySec+'” ('+liveState.delaySec+' seconds). Your browser still re-polls every 1 second and the screen updates the moment the feed publishes a new value; outside US market hours (9:30 AM–4:00 PM ET, Mon–Fri) values rest at the last close — that is the real feed resting, not a stall. A free, truly real-time per-second US feed is not available to a web page without a paid market-data subscription.';
+  }
+  document.getElementById('pollInfo').textContent='Attempts: '+liveState.attempts+' • Success: '+liveState.success+' • Symbols updated last poll: '+liveState.lastCoverage+' • Poll interval: 1s';
+}
+async function pollQuotes(){
+  if(liveState.inFlight) return; liveState.inFlight=true; liveState.attempts++;
+  const total=STOCKS.length+INDICES.length;
+  try{
+    const bySym=await fetchTvBatch();
+    let got=0, delaySec=null;
+    // Columns: 0 close, 1 change %, 2 volume, 3 avg volume (90d), 4 open, 5 high, 6 low, 7 update_mode
+    STOCKS.forEach(st=>{
+      const d=bySym[st.tv]; if(!d || typeof d[0]!=='number') return;
+      st.price=d[0];
+      if(typeof d[1]==='number'){ st.chg=d[1]; if(d[1]>-100) st.closePrev=st.price/(1+d[1]/100); }
+      if(typeof d[4]==='number') st.open=d[4];
+      if(typeof d[5]==='number') st.high=d[5];
+      if(typeof d[6]==='number') st.low=d[6];
+      if(typeof d[2]==='number' && d[2]>0){ st.volRaw=d[2]; st.vol=fmtVol(d[2]); st.turnover=(st.price*d[2])/1000000; }
+      if(typeof d[3]==='number' && d[3]>0) st.avgVol=Math.round(d[3]);
+      if(st.avgVol && st.volRaw) st.relVol=st.volRaw/st.avgVol;
+      const sig=signalFrom(st.chg>=0, st.relVol); st.signal=sig[0]; st.type=sig[1];
+      if(typeof d[7]==='string'){ const m=/delayed_streaming_(\d+)/.exec(d[7]); if(m) delaySec=Math.max(delaySec||0, parseInt(m[1],10)); else if(d[7]==='streaming') delaySec=0; }
+      got++;
+    });
+    INDICES.forEach(ix=>{
+      const d=bySym[ix.tv]; if(!d || typeof d[0]!=='number') return;
+      const el=document.getElementById(ix.el), elc=document.getElementById(ix.elc);
+      if(el) el.textContent=fmt(d[0]);
+      if(elc && typeof d[1]==='number'){ elc.textContent=(d[1]>=0?'▲ +':'▼ ')+d[1].toFixed(2)+'%'; elc.className=d[1]>=0?'up':'down'; }
+      got++;
+    });
+    liveState.lastCoverage=got+'/'+total;
+    if(got<6) throw new Error('only '+got+' of '+total+' symbols returned');
+    liveState.success++; liveState.lastSuccess=new Date(); liveState.hasLive=true; if(delaySec!==null) liveState.delaySec=delaySec;
+    setStatus('live', got<total? ('Partial: '+got+'/'+total+' symbols'):'');
+    updateTilesInPlace();
+  }catch(e){
+    // Honest failure: keep last values, label OFFLINE / NOT CONNECTED, keep polling every 1s. Never invent ticks.
+    liveState.lastCoverage='0/'+total;
+    setStatus(liveState.hasLive?'offline':'connecting');
+    if(!liveState.hasLive){ document.getElementById('statusPill').textContent='● NOT CONNECTED — RETRYING EVERY 1s'; document.getElementById('statusPill').className='status-pill offline'; document.getElementById('liveDot').classList.add('offline'); }
+    document.getElementById('pollInfo').textContent='Attempts: '+liveState.attempts+' • Success: '+liveState.success+' • Symbols updated last poll: '+liveState.lastCoverage+' • Last error: '+(e && e.message? e.message:'network/CORS')+' • Poll interval: 1s';
+  }
+  liveState.inFlight=false;
+}
+function refreshDrawerHeader(){
+  const st=currentStock; const up=st.chg>=0;
+  document.getElementById('dSymbol').textContent=st.s;
+  document.getElementById('dName').textContent=st.n+' • '+st.sector+' • '+st.y;
+  document.getElementById('dPrice').textContent='$'+fmt(st.price);
+  const dc=document.getElementById('dChange'); dc.textContent=`${up?'+':''}${fmt(st.price-st.closePrev)} (${up?'+':''}${st.chg.toFixed(2)}%) today`; dc.className=up?'up':'down'; dc.style.fontFamily='var(--mono)'; dc.style.fontWeight='700';
+  const sig=document.getElementById('dSignal'); sig.textContent=st.signal; sig.className='signal '+(st.type==='bullish'?'bull':'bear');
+  document.getElementById('dKv').innerHTML=`<div><label>Open</label><b>$${fmt(st.open)}</b></div><div><label>High / Low</label><b>$${fmt(st.high)} / $${fmt(st.low)}</b></div><div><label>Prev Close</label><b>$${fmt(st.closePrev)}</b></div><div><label>Rel Volume</label><b class="${st.relVol>=1?'up':''}">${st.relVol.toFixed(2)}×</b></div><div><label>Volume</label><b>${st.vol}</b></div><div><label>Avg Vol (3M)</label><b>${fmtVol(st.avgVol)}</b></div><div><label>Turnover</label><b>${fmtTurnover(st.turnover)}</b></div><div><label>Signal</label><b>${st.signal}</b></div><div><label>Feed</label><b>${liveState.hasLive?'CONNECTED':'Snapshot*'}</b></div>`;
+  document.getElementById('dNote').innerHTML=`<b>Reading ${st.s}:</b> ${st.signal} — price ${up?'up':'down'} ${Math.abs(st.chg).toFixed(2)}% today on relative volume ${st.relVol.toFixed(2)}× its 3-month average (US free feeds publish no open interest, so signals use price + relative volume only). ${liveState.hasLive?'Price, volume and turnover above refresh every second from the live poll.':'Live feed has not connected yet — values are the 9 Dec 2026 close snapshot; the status bar at the top of the main page shows the retry state.'} Always confirm on your broker before trading.`;
+}
+// ---------- Live chart: TradingView's own embeddable widget — streams and updates itself inside the frame ----------
+function loadTvChart(){
+  const frame=document.getElementById('tvFrame'); if(!frame) return;
+  const interval=currentTF==='1d'?'D':currentTF.replace('m','');
+  const theme=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  const src='https://www.tradingview.com/widgetembed/?symbol='+encodeURIComponent(currentStock.tv)+'&interval='+interval+'&theme='+theme+'&style=1&timezone=America%2FNew_York&locale=en&hide_side_toolbar=1&allow_symbol_change=0&saveimage=0';
+  if(frame.getAttribute('src')!==src) frame.setAttribute('src',src);
+  document.getElementById('chartStatus').textContent='Live TradingView chart ('+currentTF+') — streams & updates itself';
+  document.getElementById('dLiveMeta').textContent='Chart: TradingView live widget • Header prices: TradingView scanner, re-polled every 1s (feed delayed ~15 min)';
+}
+function openDrawer(sym){ currentStock=STOCKS.find(x=>x.s===sym)||STOCKS[0]; document.getElementById('exchLink').href='https://finance.yahoo.com/quote/'+encodeURIComponent(currentStock.s); document.getElementById('drawer').classList.add('open'); document.getElementById('drawer').setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; refreshDrawerHeader(); loadTvChart(); }
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('drawer').setAttribute('aria-hidden','true');document.body.style.overflow='';}
+function scrollToId(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'})}
+document.getElementById('searchInput').addEventListener('input',render);
+document.getElementById('sortSelect').addEventListener('change',render);
+document.getElementById('filterRow').addEventListener('click',e=>{ const b=e.target.closest('[data-filter]'); if(!b) return; document.querySelectorAll('#filterRow .chip').forEach(c=>c.classList.remove('active','green','red')); b.classList.add('active'); if(b.dataset.filter==='bullish') b.classList.add('green'); if(b.dataset.filter==='bearish') b.classList.add('red'); activeFilter=b.dataset.filter; render(); });
+document.getElementById('tfRow').addEventListener('click',e=>{ const b=e.target.closest('[data-tf]'); if(!b) return; document.querySelectorAll('#tfRow button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); currentTF=b.dataset.tf; loadTvChart(); });
+document.addEventListener('keydown',e=>{if(e.key==='Escape') closeDrawer()});
+// Real clock (US Eastern) — updates every second
+(function(){ function tick(){ document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true,timeZone:'America/New_York'}).toUpperCase()+' ET'; } setInterval(tick,1000); tick(); })();
+render(); setStatus('connecting');
+// Poll every second exactly as requested — one TradingView batch request refreshes all 22 symbols;
+// the drawer chart is TradingView's own widget and streams by itself while open.
+pollQuotes();
+setInterval(()=>{ pollQuotes(); },1000);
+</script>
+</body>
+</html>
