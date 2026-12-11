@@ -4,9 +4,27 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
-<link rel="icon" href="data:,">
-<title>Stock Selection — Live Money Flow Screener</title>
+<!-- stockflow-v2-2026-12-11 -->
+<title>US Stock Screener &amp; Money Flow Dashboard | StockFlow</title>
+<meta name="description" content="Free, beginner-friendly US stock screener for 18 major stocks plus the S&amp;P 500, Dow, Nasdaq and VIX. See money flow, bullish and bearish signals, volume and charts. Feed is about 15 minutes delayed.">
+<link rel="canonical" href="https://khushee16.github.io/stock-selection-website/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="79 Web Span Studio">
+<meta name="theme-color" content="#0a0e14">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StockFlow">
+<meta property="og:title" content="US Stock Screener &amp; Money Flow Dashboard">
+<meta property="og:description" content="See where money is flowing across 18 major US stocks, with plain-English bullish and bearish signals, volume and charts. About 15 minutes delayed.">
+<meta property="og:url" content="https://khushee16.github.io/stock-selection-website/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="US Stock Screener &amp; Money Flow Dashboard">
+<meta name="twitter:description" content="Beginner-friendly money flow, signals, volume and charts for 18 major US stocks. About 15 minutes delayed.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e14'/%3E%3Cpath d='M10 42 L24 30 L34 36 L52 16' fill='none' stroke='%2316c784' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"StockFlow US Stock Screener","url":"https://khushee16.github.io/stock-selection-website/","applicationCategory":"FinanceApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"description":"Beginner-friendly dashboard showing money flow, price direction, relative volume and charts for 18 major US stocks plus the S&P 500, Dow, Nasdaq and VIX. The free data feed is about 15 minutes delayed and the site is not financial advice.","publisher":{"@type":"Organization","name":"79 Web Span Studio","url":"https://khushee16.github.io/"}}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -150,9 +168,27 @@ button{cursor:pointer}
   .wrap{padding-left:12px;padding-right:12px}
   .flow-svg text{font-size:13px}
 }
+
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.skip-link{position:fixed;left:12px;top:-80px;z-index:200;background:var(--text);color:var(--bg);padding:12px 16px;border-radius:999px;font-weight:700}.skip-link:focus{top:12px}
+.intro{padding:20px 2px 14px}.intro h1{font-family:'Fraunces',serif;font-size:clamp(32px,5vw,52px);line-height:1.02;margin:6px 0 10px;letter-spacing:-.025em;max-width:780px}.intro h1 i{font-style:normal;color:var(--green)}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}.intro p{color:var(--muted);font-size:17px;line-height:1.6;max-width:760px;margin:0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}.step b{display:block;margin-bottom:5px}.step span{color:var(--muted);font-size:13.5px;line-height:1.5}.step-num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--green-dim);color:var(--green-text);font-weight:800;margin-bottom:9px}
+.guide{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.guide h2{margin:0 0 8px;font-size:22px}.guide h3{margin:18px 0 5px;font-size:16px}.guide p,.guide li{color:var(--muted);line-height:1.65;font-size:14.5px}.guide ul{padding-left:20px}.ticker-list{display:flex;flex-wrap:wrap;gap:7px;padding:0;list-style:none}.ticker-list li{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--text);font-family:var(--mono);font-size:12px}
+.menu-btn{display:none;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:0 16px;font-weight:700}
+.mobile-menu{position:fixed;inset:0;z-index:150;background:var(--bg);display:none;flex-direction:column}
+.mobile-menu.open{display:flex}
+.mobile-menu-head{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex:0 0 auto;background:var(--bg)}
+.mobile-menu nav{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 32px;display:grid;gap:10px;align-content:start}
+.mobile-menu nav button{min-height:60px;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:14px 16px;font-size:18px;font-weight:700}
+.mobile-menu nav small{display:block;color:var(--muted);font-size:13px;font-weight:500;margin-top:3px}
+body.menu-open{overflow:hidden!important;position:fixed;left:0;right:0;width:100%}
+.clear-btn{margin-top:14px;border:0;background:var(--text);color:var(--bg);border-radius:999px;padding:0 18px;font-weight:700}
+@media(max-width:900px){.menu-btn{display:inline-flex;align-items:center}.steps{grid-template-columns:1fr}.controls{position:static}}
+@media(max-width:560px){.intro p{font-size:15.5px}.guide{padding:17px}.chip{min-height:48px}.search input{height:52px;font-size:16px}.select-wrap{width:100%}.select-wrap select{width:100%;min-height:50px}}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to stock dashboard</a>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="logo"><div class="logo-mark">◈</div><span>Stock<em>Flow</em> Live</span></div>
@@ -160,19 +196,45 @@ button{cursor:pointer}
       <button class="active" onclick="scrollToId('screener')">Screener</button>
       <button onclick="scrollToId('flow')">Money Flow</button>
       <button onclick="scrollToId('signals')">Signals Guide</button>
+      <button onclick="scrollToId('guide')">Beginner Guide</button>
     </nav>
+    <button class="menu-btn" id="menuOpen" aria-haspopup="dialog" aria-controls="mobileMenu" aria-expanded="false">Menu</button>
     <div class="live-dot" id="liveDot"><i></i><span>NYSE / NASDAQ <span class="hide-mobile">• Polling every 1 sec •</span> <span id="clock">--:--:-- ET</span></span></div>
   </div>
 </header>
 
-<div class="wrap">
+<div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Main menu" aria-hidden="true">
+  <div class="mobile-menu-head">
+    <div class="logo"><div class="logo-mark">◈</div><span>Stock<em>Flow</em></span></div>
+    <button class="close-btn" id="menuClose" aria-label="Close menu">×</button>
+  </div>
+  <nav aria-label="Mobile">
+    <button data-go="screener">Find a stock<small>Search, filter and sort 18 US stocks</small></button>
+    <button data-go="flow">Money flow<small>See bullish and bearish branches</small></button>
+    <button data-go="signals">Signals guide<small>What each signal means</small></button>
+    <button data-go="guide">Beginner guide &amp; questions<small>Data delay, stocks included and safety</small></button>
+  </nav>
+</div>
+
+<main class="wrap" id="main">
+
+  <section class="intro" aria-labelledby="page-title">
+    <div class="eyebrow">Free US stock dashboard</div>
+    <h1 id="page-title">See where US stock money is <i>flowing</i> — in plain English.</h1>
+    <p>Compare 18 major US stocks with the S&amp;P 500, Dow, Nasdaq and VIX. Green means buying pressure, red means selling pressure. The page checks the free feed every second, but that feed is <strong>about 15 minutes delayed</strong> — it is not true real-time trading data.</p>
+    <div class="steps" aria-label="How to use this dashboard">
+      <div class="step"><span class="step-num">1</span><b>Check the market</b><span>Start with the four index cards and the green/red money-flow picture.</span></div>
+      <div class="step"><span class="step-num">2</span><b>Find a stock</b><span>Search a name like Apple, or a symbol like AAPL, then filter or sort.</span></div>
+      <div class="step"><span class="step-num">3</span><b>Tap for the chart</b><span>Open any stock to see its chart, day range, volume and signal.</span></div>
+    </div>
+  </section>
   <!-- Live source status — always visible, honest about delay / failures -->
   <div class="source-bar" role="status" aria-live="polite">
     <span class="status-pill" id="statusPill">CONNECTING…</span>
-    <span><b>Source:</b> TradingView public scanner feed (scanner.tradingview.com) — one batch request returns all 18 US stocks + 4 indices at once, polled <b>every 1 second</b> from your browser, and the screen updates the moment a poll returns new values. This feed sends proper CORS headers, so it connects directly from your phone's browser — no relays. (The old Yahoo Finance feed sends no CORS header and the public relays in between kept failing, which is why this page used to sit at NOT CONNECTED.)</span>
+    <span><b>Data:</b> TradingView free scanner feed, checked every 1 second. Green status means the latest check worked; red means we are retrying and showing the last values received.</span>
     <span><b>Last updated:</b> <span id="lastUpdated" style="font-family:var(--mono)">not yet — fetching…</span></span>
     <span><b>Feed delay:</b> <span id="delayLabel">checking on first fetch… TradingView marks its free US feed “delayed_streaming” — the exact delay the feed itself reports will be shown here after the first successful poll.</span></span>
-    <span><b>Signals:</b> US free feeds carry no open interest, so signals are derived only from fetched data — price direction + today's volume vs its 3-month average (relative volume).</span>
+    <span><b>Signals use:</b> price direction + today’s volume compared with its 3-month average.</span>
     <span style="font-family:var(--mono);font-size:11.5px" id="pollInfo">Attempts: 0 • Success: 0 • Poll interval: 1s</span>
   </div>
 
@@ -189,8 +251,8 @@ button{cursor:pointer}
   <section class="hero" id="flow">
     <div class="hero-head">
       <div>
-        <h1>Where is money <i>flowing</i> right now?</h1>
-        <p>Animated Sankey-style flow, recreated from the reel: green branches = bullish buying, red = bearish selling. The white dashes flow continuously, travelling dots show direction, and <b style="color:var(--text)">branch thickness + labels update every second</b> from the live turnover of the top movers.</p>
+        <h2 style="font-family:'Fraunces',serif;font-size:30px;line-height:1.05;margin:0;letter-spacing:-.02em">Money flow at a glance</h2>
+        <p>Thicker branches mean more money traded. Green branches are the strongest bullish stocks and red branches are the strongest bearish stocks in this dashboard.</p>
       </div>
       <div class="hero-stats">
         <div class="stat"><b class="up" id="bullCount">—</b><span>Bullish stocks</span></div>
@@ -270,7 +332,7 @@ button{cursor:pointer}
   </div>
 
   <div class="section-head">
-    <div><h2>Live stock tiles — tap for chart (updates every second)</h2><p>Price, % change, volume &amp; turnover refresh in place each poll — no page reload. Price flashes green/red when it moves.</p></div>
+    <div><h2>Stocks — tap any card for its chart</h2><p>Prices are about 15 minutes delayed. The page checks for newer feed values every second without reloading.</p></div>
     <div class="count-pill" id="resultCount">18 stocks</div>
   </div>
 
@@ -284,11 +346,26 @@ button{cursor:pointer}
     <div class="how-card"><h3 style="color:var(--amber)">Long Unwinding</h3><p>Price falls on light volume. Holders are drifting out rather than panic-selling — a weaker bearish signal.</p></div>
   </div>
 
+
+  <section class="guide" id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">Beginner guide to this US stock screener</h2>
+    <p>StockFlow is a simple way to compare major US stocks without opening many tabs. It shows price change, trading volume, relative volume, money traded (turnover), the day’s high and low, and a plain-English flow signal for every stock.</p>
+    <h3>Which stocks and indices are included?</h3>
+    <p>The dashboard covers Apple, Microsoft, NVIDIA, Amazon, Alphabet, Meta, Tesla, AMD, Netflix, JPMorgan Chase, Bank of America, Exxon Mobil, Walmart, Costco, Broadcom, Salesforce, Oracle and Palantir, plus the S&amp;P 500, Dow Jones, Nasdaq Composite and VIX.</p>
+    <ul class="ticker-list" aria-label="Stock symbols included"><li>AAPL</li><li>MSFT</li><li>NVDA</li><li>AMZN</li><li>GOOGL</li><li>META</li><li>TSLA</li><li>AMD</li><li>NFLX</li><li>JPM</li><li>BAC</li><li>XOM</li><li>WMT</li><li>COST</li><li>AVGO</li><li>CRM</li><li>ORCL</li><li>PLTR</li></ul>
+    <h3>Is the data real time?</h3>
+    <p>No. Your browser checks the free TradingView scanner feed every second, but TradingView labels that free US feed as delayed streaming — about 15 minutes behind the exchange. Outside US market hours, values can stay at the last close. We never invent price ticks between feed updates.</p>
+    <h3>What does relative volume mean?</h3>
+    <p>Relative volume compares today’s trading volume with the stock’s 3-month average. A reading of 1.00× is normal, above 1.00× is heavier than usual, and below 1.00× is lighter than usual.</p>
+    <h3>Can I trade from these signals?</h3>
+    <p>Use this page for learning and screening only. It is <strong>not financial advice</strong>, signals can be wrong, and delayed prices can differ from your broker. Always confirm the current price and do your own research before making any investment decision.</p>
+  </section>
+  <noscript><div class="guide"><h2>JavaScript is needed for the dashboard</h2><p>Please turn on JavaScript to load stock prices, search and charts. The beginner guide above explains what the dashboard covers.</p></div></noscript>
   <div class="footer">
     <span><b style="color:var(--text)">StockFlow Live</b> — original screener recreating the animated money-flow idea from your reel (no creator branding copied). Prices come from TradingView's public scanner feed, polled every 1s from your browser — one batch request covers all 22 symbols, and the last successful update time is shown in the source bar at the top. TradingView labels this free feed delayed-streaming (about 15 minutes behind the exchange); a free, truly real-time per-second US feed is not available to a web page without a paid market-data subscription. If the pill says OFFLINE, prices on screen are the last values received (or the 9 Dec 2026 close snapshot) and are <b style="color:var(--text)">not</b> updating. Not investment advice — verify on your broker before trading.</span>
     <span style="font-family:var(--mono)" id="footerUpdated">Last live update: —</span>
   </div>
-</div>
+</main>
 
 <!-- Detail Drawer -->
 <div class="drawer" id="drawer" aria-hidden="true">
@@ -354,7 +431,7 @@ function fmt(n){return Number(n).toLocaleString('en-US',{minimumFractionDigits:2
 function fmtVol(v){ if(v>=1000000000) return (v/1000000000).toFixed(2)+'B'; if(v>=1000000) return (v/1000000).toFixed(1)+'M'; if(v>=1000) return (v/1000).toFixed(1)+'K'; return ''+Math.round(v); }
 function fmtTurnover(m){ if(m>=1000) return '$'+(m/1000).toFixed(2)+'B'; return '$'+Math.round(m)+'M'; }
 function signalFrom(priceUp, relVol){ const heavy=relVol>=1; if(priceUp && heavy) return ['LONG BUILD-UP','bullish']; if(priceUp && !heavy) return ['SHORT COVERING','bullish']; if(!priceUp && heavy) return ['SHORT BUILD-UP','bearish']; return ['LONG UNWINDING','bearish']; }
-function sparkPoints(stock){ let seed=stock.s.charCodeAt(0)*37+stock.s.length*13; let v=stock.closePrev; let pts=[]; for(let i=0;i<24;i++){ seed=(seed*9301+49297)%233280; let r=seed/233280-0.46; v=v*(1+r*0.012); pts.push(v);} pts.push(stock.price); return pts; }
+function sparkPoints(stock){ return [stock.closePrev, stock.open, stock.low, stock.high, stock.price].filter(v=>typeof v==='number' && isFinite(v)); }
 function sparkSVG(stock){ const pts=(liveCandles && liveChartSymbol===stock.s && liveCandles.length>4)? liveCandles.map(c=>c.c) : sparkPoints(stock); const min=Math.min(...pts), max=Math.max(...pts), range=max-min||1; const W=260,H=36; const coords=pts.map((p,i)=>`${(i/(pts.length-1)*W).toFixed(1)},${(H-4-((p-min)/range)*(H-8)).toFixed(1)}`).join(' '); const col=stock.chg>=0?'#16c784':'#f6465d'; const area=`0,${H} ${coords} ${W},${H}`; return `<svg viewBox="0 0 ${W} ${H}" class="mini-chart" preserveAspectRatio="none" aria-hidden="true"><polygon points="${area}" fill="${col}" opacity="0.12"/><polyline points="${coords}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`; }
 
 function render(){
@@ -373,7 +450,7 @@ function render(){
   const grid=document.getElementById('stockGrid');
   document.getElementById('resultCount').textContent=list.length+' stock'+(list.length!==1?'s':'');
   updateCounts(); renderFlow();
-  if(!list.length){grid.innerHTML=`<div class="empty"><b style="color:var(--text)">No stocks match that filter</b><br>Try a different symbol or clear the search.</div>`;return;}
+  if(!list.length){grid.innerHTML=`<div class="empty"><b style="color:var(--text)">No stocks match that filter</b><br>Try a different symbol or clear the search.<br><button class=\"clear-btn\" onclick=\"clearFilters()\">Show all stocks</button></div>`;return;}
   grid.innerHTML=list.map(st=>{
     const up=st.chg>=0; const strength=Math.min(96,Math.max(12,Math.abs(st.chg)*16+st.relVol*8));
     return `<button class="card" data-sym="${st.s}" onclick="openDrawer('${st.s}')" aria-label="Open ${st.s} chart">
@@ -534,11 +611,23 @@ function closeDrawer(){document.getElementById('drawer').classList.remove('open'
 function scrollToId(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'})}
 document.getElementById('searchInput').addEventListener('input',render);
 document.getElementById('sortSelect').addEventListener('change',render);
-document.getElementById('filterRow').addEventListener('click',e=>{ const b=e.target.closest('[data-filter]'); if(!b) return; document.querySelectorAll('#filterRow .chip').forEach(c=>c.classList.remove('active','green','red')); b.classList.add('active'); if(b.dataset.filter==='bullish') b.classList.add('green'); if(b.dataset.filter==='bearish') b.classList.add('red'); activeFilter=b.dataset.filter; render(); });
+document.getElementById('filterRow').addEventListener('click',e=>{ const b=e.target.closest('[data-filter]'); if(!b) return; document.querySelectorAll('#filterRow .chip').forEach(c=>{c.classList.remove('active','green','red');c.setAttribute('aria-pressed','false')}); b.setAttribute('aria-pressed','true'); b.classList.add('active'); if(b.dataset.filter==='bullish') b.classList.add('green'); if(b.dataset.filter==='bearish') b.classList.add('red'); activeFilter=b.dataset.filter; render(); });
 document.getElementById('tfRow').addEventListener('click',e=>{ const b=e.target.closest('[data-tf]'); if(!b) return; document.querySelectorAll('#tfRow button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); currentTF=b.dataset.tf; loadTvChart(); });
 document.addEventListener('keydown',e=>{if(e.key==='Escape') closeDrawer()});
 // Real clock (US Eastern) — updates every second
 (function(){ function tick(){ document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true,timeZone:'America/New_York'}).toUpperCase()+' ET'; } setInterval(tick,1000); tick(); })();
+
+function clearFilters(){ document.getElementById('searchInput').value=''; activeFilter='all'; document.querySelectorAll('#filterRow .chip').forEach(c=>{c.classList.toggle('active',c.dataset.filter==='all');c.classList.remove('green','red');c.setAttribute('aria-pressed',c.dataset.filter==='all'?'true':'false');}); render(); }
+document.querySelectorAll('#filterRow .chip').forEach(c=>c.setAttribute('aria-pressed',c.classList.contains('active')?'true':'false'));
+// Full-screen mobile/tablet menu: background locked, menu scrolls internally, close restores instantly
+let menuScrollY=0, lastMenuFocus=null;
+const mobileMenu=document.getElementById('mobileMenu'), menuOpen=document.getElementById('menuOpen'), menuClose=document.getElementById('menuClose');
+function openMenu(){ lastMenuFocus=document.activeElement; menuScrollY=window.scrollY; mobileMenu.classList.add('open'); mobileMenu.setAttribute('aria-hidden','false'); menuOpen.setAttribute('aria-expanded','true'); document.body.classList.add('menu-open'); document.body.style.top='-'+menuScrollY+'px'; menuClose.focus(); }
+function closeMenu(restore=true){ mobileMenu.classList.remove('open'); mobileMenu.setAttribute('aria-hidden','true'); menuOpen.setAttribute('aria-expanded','false'); document.body.classList.remove('menu-open'); document.body.style.top=''; if(restore) window.scrollTo(0,menuScrollY); }
+menuOpen.addEventListener('click',openMenu);
+menuClose.addEventListener('click',()=>{closeMenu(true); if(lastMenuFocus) lastMenuFocus.focus();});
+mobileMenu.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{ const id=b.dataset.go; closeMenu(true); document.getElementById(id)?.scrollIntoView({block:'start'}); }));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && mobileMenu.classList.contains('open')) closeMenu(true); });
 render(); setStatus('connecting');
 // Poll every second exactly as requested — one TradingView batch request refreshes all 22 symbols;
 // the drawer chart is TradingView's own widget and streams by itself while open.
