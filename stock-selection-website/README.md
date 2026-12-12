@@ -1,7 +1,7 @@
-# StockFlow — US Stock Screener & Money Flow Dashboard
+# StockFlow — US Stock Screener
 
-Beginner-friendly dashboard for 18 major US stocks plus S&P 500, Dow, Nasdaq and VIX, with plain-English money-flow signals, search/filter/sort, and tap-to-open TradingView charts.
+TradingView's official embeddable Screener widget, configured for the US market (`market: "us"`, overview, most capitalized first, toolbar on).
 
 Live: https://khushee16.github.io/stock-selection-website/
 
-The page checks TradingView's public scanner feed every 1 second. That free feed is about 15 minutes delayed; true real-time data needs a paid data subscription. Not financial advice.
+TradingView lists NASDAQ, NYSE, NYSE Arca and OTC widget stock data as delayed; the page labels it about 15 minutes delayed. Not financial advice.
